@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Portfolio | 三维建模作品集</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* ============================
+           RESET & BASE
+        ============================ */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:#6c5ce7 #0a0a0f; }
+        ::-webkit-scrollbar { width:5px; }
+        ::-webkit-scrollbar-track { background:#0a0a0f; }
+        ::-webkit-scrollbar-thumb { background:#6c5ce7; border-radius:3px; }
+        body {
+            font-family:'Inter','Noto Sans SC',sans-serif;
+            background:#0a0a0f;
+            color:#e0e0e6;
+            line-height:1.7;
+            overflow-x:hidden;
+        }
+        a { text-decoration:none; color:inherit; }
+        ul { list-style:none; }
+        img { max-width:100%; display:block; }
+        button { cursor:pointer; border:none; outline:none; font-family:inherit; }
+
+        .container { max-width:1200px; margin:0 auto; padding:0 24px; }
+
+        /* ============================
+           NAV
+        ============================ */
+        .navbar {
+            position:fixed; top:0; left:0; right:0; z-index:1000;
+            padding:18px 0;
+            transition:0.4s ease;
+            backdrop-filter:blur(0);
+        }
+        .navbar.scrolled {
+            background:rgba(10,10,15,0.88);
+            backdrop-filter:blur(18px);
+            border-bottom:1px solid rgba(255,255,255,0.05);
+            padding:12px 0;
+        }
+        .nav-inner {
+            max-width:1200px; margin:0 auto; padding:0 24px;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .nav-logo {
+            font-size:1.1rem; font-weight:800; letter-spacing:3px;
+            background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            background-clip:text;
+        }
+        .nav-links { display:flex; gap:36px; }
+        .nav-links a {
+            font-size:0.85rem; font-weight:500; color:#80809a;
+            position:relative; padding:4px 0; transition:0.3s ease;
+        }
+        .nav-links a::after {
+            content:''; position:absolute; bottom:-2px; left:0;
+            width:0; height:2px; background:#6c5ce7; transition:0.3s ease;
+        }
+        .nav-links a:hover { color:#e0e0e6; }
+        .nav-links a:hover::after { width:100%; }
+
+        .nav-toggle {
+            display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:1001;
+        }
+        .nav-toggle span { width:24px; height:2px; background:#e0e0e6; transition:0.3s; }
+
+        /* ============================
+           HERO
+        ============================ */
+        .hero {
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            position:relative; overflow:hidden;
+        }
+        #heroCanvas {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            z-index:0;
+        }
+        .hero-grid {
+            position:absolute; inset:0; z-index:0;
+            background-image:
+                linear-gradient(rgba(108,92,231,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,92,231,0.03) 1px, transparent 1px);
+            background-size:60px 60px;
+        }
+        .hero-content {
+            position:relative; z-index:1; text-align:center;
+            max-width:900px; padding:0 24px;
+        }
+        .hero-badge {
+            display:inline-block;
+            padding:6px 22px; border:1px solid rgba(162,155,254,0.3);
+            border-radius:50px;
+            font-size:0.72rem; font-weight:600; letter-spacing:4px;
+            color:#a29bfe;
+            margin-bottom:30px;
+            background:rgba(108,92,231,0.08);
+            backdrop-filter:blur(6px);
+        }
+        .hero-title {
+            font-size:clamp(2.2rem,5vw,4.2rem);
+            font-weight:900; line-height:1.1; margin-bottom:20px;
+        }
+        .hero-title .gradient {
+            background:linear-gradient(135deg,#6c5ce7,#a29bfe,#6c5ce7);
+            background-size:200% 200%;
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            background-clip:text;
+            animation:gradientShift 4s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%,100% { background-position:0% 50%; }
+            50% { background-position:100% 50%; }
+        }
+        .hero-desc {
+            font-size:1.05rem; color:#80809a;
+            max-width:600px; margin:0 auto 36px; line-height:1.8;
+        }
+        .hero-actions { display:flex; gap:14px; justify-content:center; }
+        .btn {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:13px 32px; border-radius:50px;
+            font-size:0.9rem; font-weight:600;
+            transition:0.3s ease;
+        }
+        .btn-primary {
+            background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+            color:#fff;
+            box-shadow:0 4px 20px rgba(108,92,231,0.35);
+        }
+        .btn-primary:hover {
+            transform:translateY(-2px);
+            box-shadow:0 8px 30px rgba(108,92,231,0.5);
+        }
+        .btn-outline {
+            background:transparent; color:#e0e0e6;
+            border:1.5px solid rgba(255,255,255,0.12);
+        }
+        .btn-outline:hover { border-color:#6c5ce7; background:rgba(108,92,231,0.08); }
+
+        .scroll-indicator {
+            position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+            display:flex; flex-direction:column; align-items:center; gap:6px;
+            z-index:1; color:#60607a; font-size:0.7rem; letter-spacing:2px;
+            animation:bounce 2.5s infinite;
+        }
+        .scroll-line { width:1px; height:40px; background:linear-gradient(to bottom,#6c5ce7,transparent); }
+        @keyframes bounce {
+            0%,20%,50%,80%,100% { transform:translateX(-50%) translateY(0); }
+            40% { transform:translateX(-50%) translateY(-6px); }
+            60% { transform:translateX(-50%) translateY(-3px); }
+        }
+
+        /* ============================
+           SECTION COMMON
+        ============================ */
+        section { padding:100px 0; }
+        .section-header { margin-bottom:56px; }
+        .section-tag {
+            display:inline-block;
+            font-size:0.7rem; font-weight:600; letter-spacing:4px;
+            color:#6c5ce7; margin-bottom:8px;
+        }
+        .section-title {
+            font-size:clamp(1.6rem,3vw,2.6rem);
+            font-weight:800; margin-bottom:6px;
+        }
+        .section-sub {
+            color:#60607a; font-size:0.95rem;
+        }
+        .divider {
+            width:40px; height:3px;
+            background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+            border-radius:2px; margin-top:14px;
+        }
+
+        /* ============================
+           ABOUT
+        ============================ */
+        .about { background:#0e0e16; }
+        .about-grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:60px; align-items:start;
+        }
+        .about-text h3 {
+            font-size:1.3rem; font-weight:700; margin-bottom:16px;
+        }
+        .about-text p {
+            color:#80809a; font-size:0.92rem;
+            margin-bottom:14px; line-height:1.8;
+        }
+        .about-highlight {
+            border-left:2px solid #6c5ce7;
+            padding-left:18px; margin-top:20px;
+        }
+        .about-highlight span {
+            color:#a29bfe; font-size:0.85rem; font-weight:600;
+        }
+        .about-highlight p { font-size:0.88rem; margin-bottom:0; }
+
+        .skills-grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:20px;
+        }
+        .skill-card {
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.05);
+            border-radius:14px; padding:20px; text-align:center;
+            transition:0.3s ease;
+        }
+        .skill-card:hover {
+            border-color:rgba(108,92,231,0.3);
+            background:rgba(108,92,231,0.05);
+            transform:translateY(-2px);
+        }
+        .skill-icon { font-size:2rem; margin-bottom:8px; }
+        .skill-card h4 { font-size:0.85rem; font-weight:600; margin-bottom:4px; }
+        .skill-card p { font-size:0.72rem; color:#60607a; }
+
+        /* ============================
+           WORKS
+        ============================ */
+        .works { background:#0a0a0f; }
+
+        /* Work item */
+        .work-item {
+            margin-bottom:100px;
+            opacity:0; transform:translateY(40px);
+            transition:0.8s ease;
+        }
+        .work-item.visible { opacity:1; transform:translateY(0); }
+        .work-item:last-child { margin-bottom:0; }
+
+        .work-header {
+            display:flex; justify-content:space-between; align-items:flex-end;
+            margin-bottom:24px;
+        }
+        .work-number {
+            font-size:4rem; font-weight:900;
+            background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            background-clip:text;
+            line-height:1; opacity:0.4;
+        }
+        .work-title h3 {
+            font-size:1.4rem; font-weight:700;
+        }
+        .work-title p {
+            font-size:0.82rem; color:#60607a;
+        }
+        .work-meta {
+            text-align:right;
+            font-size:0.78rem; color:#60607a;
+            line-height:1.6;
+        }
+        .work-meta strong { color:#a29bfe; font-weight:600; }
+
+        /* Image grid */
+        .work-grid {
+            display:grid;
+            gap:16px;
+        }
+        .work-grid-3 {
+            grid-template-columns:2fr 1fr;
+        }
+        .work-grid-3 .work-img:first-child {
+            grid-row:1/3;
+        }
+        .work-grid-5 {
+            grid-template-columns:2fr 1fr;
+        }
+        .work-grid-5 .work-img:first-child {
+            grid-row:1/4;
+        }
+        .work-grid-2 {
+            grid-template-columns:1fr 1fr;
+        }
+        .work-img {
+            border-radius:12px; overflow:hidden;
+            cursor:pointer; position:relative;
+            background:#111118;
+            border:1px solid rgba(255,255,255,0.04);
+            transition:0.3s ease;
+        }
+        .work-img:hover { 
+            transform:scale(1.01);
+            border-color:#6c5ce7;
+        }
+        .work-img img {
+            width:100%; height:100%; object-fit:cover;
+            transition:0.5s ease;
+        }
+        .work-img:hover img { transform:scale(1.03); }
+        .work-img .label {
+            position:absolute; bottom:0; left:0; right:0;
+            padding:10px 14px;
+            background:linear-gradient(to top,rgba(10,10,15,0.9),transparent);
+            font-size:0.75rem; color:#a29bfe; font-weight:500;
+        }
+        .work-img.aspect-4-3 { aspect-ratio:4/3; }
+        .work-img.aspect-16-9 { aspect-ratio:16/9; }
+        .work-img.aspect-1-1 { aspect-ratio:1/1; }
+        .work-img.aspect-3-4 { aspect-ratio:3/4; }
+
+        /* ============================
+           LIGHTBOX
+        ============================ */
+        .lightbox {
+            position:fixed; inset:0; z-index:2000;
+            display:none; align-items:center; justify-content:center;
+        }
+        .lightbox.active { display:flex; }
+        .lightbox-bg {
+            position:absolute; inset:0;
+            background:rgba(5,5,10,0.95);
+            backdrop-filter:blur(14px);
+            cursor:pointer;
+        }
+        .lightbox-wrap {
+            position:relative; z-index:1;
+            max-width:92vw; max-height:92vh;
+            display:flex; flex-direction:column; align-items:center;
+            animation:lbIn 0.35s ease;
+        }
+        @keyframes lbIn {
+            from { opacity:0; transform:scale(0.92); }
+            to { opacity:1; transform:scale(1); }
+        }
+        .lightbox-wrap img {
+            max-height:84vh; max-width:92vw;
+            object-fit:contain; border-radius:8px;
+        }
+        .lightbox-caption {
+            margin-top:12px; font-size:0.88rem; color:#80809a;
+        }
+        .lightbox-close {
+            position:absolute; top:-40px; right:0;
+            font-size:1.8rem; color:#60607a;
+            background:none; transition:0.3s;
+        }
+        .lightbox-close:hover { color:#e0e0e6; }
+
+        /* ============================
+           CONTACT
+        ============================ */
+        .contact {
+            background:#0e0e16;
+            border-top:1px solid rgba(255,255,255,0.04);
+        }
+        .contact-inner {
+            display:flex; justify-content:space-between;
+            align-items:center; flex-wrap:wrap; gap:24px;
+        }
+        .contact-left p { font-size:0.88rem; color:#60607a; margin-top:4px; }
+        .contact-right { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+        .contact-item {
+            display:flex; align-items:center; gap:8px;
+            font-size:0.88rem; color:#80809a;
+        }
+        .contact-item .icon { font-size:1.2rem; }
+        .social-links { display:flex; gap:10px; }
+        .social-links a {
+            width:38px; height:38px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-size:0.9rem;
+            background:rgba(255,255,255,0.04);
+            border:1px solid rgba(255,255,255,0.06);
+            color:#60607a;
+            transition:0.3s;
+        }
+        .social-links a:hover {
+            border-color:#6c5ce7; color:#a29bfe;
+            background:rgba(108,92,231,0.08);
+        }
+
+        /* ============================
+           FOOTER
+        ============================ */
+        .footer {
+            padding:30px 0; text-align:center;
+            border-top:1px solid rgba(255,255,255,0.03);
+            font-size:0.78rem; color:#50506a;
+        }
+
+        /* ============================
+           ANIMATIONS
+        ============================ */
+        .fade-up {
+            opacity:0; transform:translateY(30px);
+            transition:0.7s ease;
+        }
+        .fade-up.visible { opacity:1; transform:translateY(0); }
+
+        /* ============================
+           TOAST
+        ============================ */
+        .toast {
+            position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px);
+            background:#16161f; border:1px solid #6c5ce7;
+            padding:12px 24px; border-radius:50px;
+            color:#e0e0e6; font-size:0.85rem;
+            z-index:3000; transition:0.4s ease;
+            pointer-events:none;
+        }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        /* ============================
+           RESPONSIVE
+        ============================ */
+        @media (max-width:900px) {
+            .about-grid { grid-template-columns:1fr; gap:36px; }
+            .work-grid-3 { grid-template-columns:1fr; }
+            .work-grid-3 .work-img:first-child { grid-row:auto; }
+            .work-grid-5 { grid-template-columns:1fr; }
+            .work-grid-5 .work-img:first-child { grid-row:auto; }
+            .work-header { flex-direction:column; align-items:flex-start; gap:8px; }
+            .work-meta { text-align:left; }
+            .skills-grid { grid-template-columns:1fr 1fr; }
+        }
+        @media (max-width:700px) {
+            .nav-links {
+                display:none;
+                position:fixed; top:0; left:0; right:0; bottom:0;
+                background:rgba(10,10,15,0.98);
+                flex-direction:column; align-items:center; justify-content:center;
+                gap:32px;
+            }
+            .nav-links.active { display:flex; }
+            .nav-toggle { display:flex; }
+            .work-grid-2 { grid-template-columns:1fr; }
+            .skills-grid { grid-template-columns:1fr 1fr; }
+            .contact-inner { flex-direction:column; text-align:center; }
+            .contact-right { justify-content:center; }
+            .hero-title { font-size:2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+    <div class="nav-inner">
+        <a href="#hero" class="nav-logo">PORTFOLIO</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#hero">首页</a></li>
+            <li><a href="#about">关于</a></li>
+            <li><a href="#works">作品</a></li>
+            <li><a href="#contact">联系</a></li>
+        </ul>
+        <div class="nav-toggle" id="navToggle">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+    <div class="hero-grid"></div>
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-content">
+        <div class="hero-badge">3D MODELING PORTFOLIO</div>
+        <h1 class="hero-title">
+            从<wbr><span class="gradient">工程精度</span><wbr>到<wbr><span class="gradient">视觉艺术</span>
+        </h1>
+        <p class="hero-desc">
+            专注三维建模 · 硬表面枪械 · 风格化角色 · 机甲设计<br>
+            用模型讲述故事，用细节打动人心
+        </p>
+        <div class="hero-actions">
+            <a href="#works" class="btn btn-primary">浏览作品 ↓</a>
+            <a href="#contact" class="btn btn-outline">联系我</a>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <span>SCROLL</span>
+        <div class="scroll-line"></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+    <div class="container">
+        <div class="section-header fade-up">
+            <div class="section-tag">ABOUT</div>
+            <h2 class="section-title">关于我</h2>
+            <div class="divider"></div>
+        </div>
+        <div class="about-grid">
+            <div class="about-text fade-up">
+                <h3>跨专业的建模视角</h3>
+                <p>
+                    模具设计与制造专业出身，对产品的结构合理性和可制造性有深刻理解；
+                    同时系统学习游戏角色建模全流程，拥有扎实的美术审美与造型把控能力。
+                </p>
+                <p>
+                    我擅长将工程思维融入艺术创作——在保证视觉表现力的前提下，
+                    追求模型的拓扑合理性、贴图利用率与渲染效率的最优平衡。
+                </p>
+                <div class="about-highlight">
+                    <span>▎核心能力</span>
+                    <p>硬表面高模低模全流程 · 角色高精雕刻与PBR贴图 · 产品级渲染 · 3D打印模型优化</p>
+                </div>
+                <div class="about-highlight" style="margin-top:12px;border-left-color:#fd79a8;">
+                    <span>▎荣誉</span>
+                    <p>全国大学生先进成图技术与产品信息建模创新大赛 · 江西省三等奖（数字化设计 + 团队赛）</p>
+                </div>
+            </div>
+            <div class="fade-up">
+                <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:18px;">技能栈</h3>
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <div class="skill-icon">🧩</div>
+                        <h4>RizomUV / TopoGun 3 Beta</h4>
+                        <p>UV拆分 / 重拓扑</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">🦎</div>
+                        <h4>ZBrush</h4>
+                        <p>数字雕刻/细节精修</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">⚙️</div>
+                        <h4>3ds Max</h4>
+                        <p>硬表面建模/渲染</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">🎨</div>
+                        <h4>Substance Painter</h4>
+                        <p>PBR材质/智能贴图</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">📐</div>
+                        <h4>UG/SolidWorks</h4>
+                        <p>工程建模/结构设计</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">💡</div>
+                        <h4>渲染与后期</h4>
+                        <p>Arnold/V-Ray/Compositing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- WORKS -->
+<section id="works" class="works">
+    <div class="container">
+        <div class="section-header fade-up">
+            <div class="section-tag">PORTFOLIO</div>
+            <h2 class="section-title">代表作品</h2>
+            <div class="section-sub">点击图片可放大查看 · 每件作品展示最终渲染、线框与材质分解</div>
+            <div class="divider"></div>
+        </div>
+
+        <!-- WORK 1 : 硬表面枪械 -->
+        <div class="work-item" id="work1">
+            <div class="work-header">
+                <div>
+                    <div class="work-number">01</div>
+                    <div class="work-title">
+                        <h3>硬表面枪械 —— AWM 狙击步枪</h3>
+                        <p>Hard Surface Weapon · Sniper Rifle</p>
+                    </div>
+                </div>
+                <div class="work-meta">
+                    <strong>软件</strong> 3ds Max + ZBrush + Substance Painter<br>
+                    <strong>渲染</strong> Arnold · <strong>面数</strong> 85K tris
+                </div>
+            </div>
+            <div class="work-grid work-grid-5">
+                <div class="work-img aspect-4-3" onclick="openLightbox(this, 'work1_main.png')">
+                    <img src="work1_main.png" alt="AWM狙击步枪 · 最终渲染" style="width:100%;height:100%;object-fit:cover;">
+                    <div class="label">最终渲染 · 全景</div>
+                </div>
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work1_wire.png')">
+                    <img src="work1_wire.png" alt="AWM · 高模线框" style="width:100%;height:100%;object-fit:cover;">
+                    <div class="label">高模线框图</div>
+                </div>
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work1_detail.png')">
+                    <img src="work1_detail.png" alt="AWM · 局部特写" style="width:100%;height:100%;object-fit:cover;">
+                    <div class="label">局部特写</div>
+                </div>
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work1_angle.png')">
+                    <img src="work1_angle.png" alt="AWM · 多角度展示" style="width:100%;height:100%;object-fit:cover;">
+                    <div class="label">多角度展示</div>
+                </div>
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work1_lowpoly.png')">
+                    <img src="work1_lowpoly.png" alt="AWM · 低模展示" style="width:100%;height:100%;object-fit:cover;background:#0a0a0f;">
+                    <div class="label">低模展示</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORK 2 : 手办角色 -->
+        <div class="work-item" id="work2">
+            <div class="work-header">
+                <div>
+                    <div class="work-number">02</div>
+                    <div class="work-title">
+                        <h3>风格化角色 —— 手办模型</h3>
+                        <p>Stylized Character · Figure Model</p>
+                    </div>
+                </div>
+                <div class="work-meta">
+                    <strong>软件</strong> 3ds Max + ZBrush + Substance Painter<br>
+                    <strong>渲染</strong> Arnold · <strong>面数</strong> 65K tris
+                </div>
+            </div>
+            <div class="work-grid work-grid-2">
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work2_main.png')">
+                    <img src="work2_main.png" alt="风格化角色 · 三视图" style="width:100%;height:100%;object-fit:contain;background:#0a0a0f;">
+                    <div class="label">最终渲染 · 三视图</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORK 3 : 硬表面机甲 -->
+        <div class="work-item" id="work3">
+            <div class="work-header">
+                <div>
+                    <div class="work-number">03</div>
+                    <div class="work-title">
+                        <h3>硬表面机甲 —— 重型作战机甲</h3>
+                        <p>Hard Surface Mecha</p>
+                    </div>
+                </div>
+                <div class="work-meta">
+                    <strong>软件</strong> 3ds Max + ZBrush + Substance Painter<br>
+                    <strong>渲染</strong> Arnold · <strong>面数</strong> 120K tris
+                </div>
+            </div>
+            <div class="work-grid work-grid-2">
+                <div class="work-img aspect-16-9" onclick="openLightbox(this, 'work3_main.png')">
+                    <img src="work3_main.png" alt="机甲模型 · 三视图" style="width:100%;height:100%;object-fit:contain;background:#0a0a0f;">
+                    <div class="label">最终渲染 · 三视图</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+    <div class="container">
+        <div class="section-header fade-up">
+            <div class="section-tag">CONTACT</div>
+            <h2 class="section-title">联系我</h2>
+            <div class="divider"></div>
+        </div>
+        <div class="contact-inner fade-up">
+            <div class="contact-left">
+                <h3 style="font-size:1.1rem;font-weight:700;">期待与您合作</h3>
+                <p>如需查看完整作品集或洽谈合作，欢迎联系</p>
+            </div>
+            <div class="contact-right">
+                <div class="contact-item">
+                    <span class="icon">✉️</span>
+                    your-email@example.com
+                </div>
+                <div class="contact-item">
+                    <span class="icon">📱</span>
+                    +86 138-0000-0000
+                </div>
+                <div class="social-links">
+                    <a href="#" title="ArtStation">AS</a>
+                    <a href="#" title="Behance">Be</a>
+                    <a href="#" title="站酷">站</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2025 3D Portfolio. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+    <div class="lightbox-bg" onclick="closeLightbox()"></div>
+    <div class="lightbox-wrap">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <img id="lbImage" src="" alt="">
+        <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================
+// NAV
+// ============================
+const navbar = document.getElementById('navbar');
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+
+window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+navToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+});
+navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => navLinks.classList.remove('active'));
+});
+
+// ============================
+// HERO PARTICLES
+// ============================
+(function initParticles() {
+    const canvas = document.getElementById('heroCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId;
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    class Particle {
+        constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = -10;
+            this.size = Math.random() * 1.8 + 0.3;
+            this.speedY = Math.random() * 0.3 + 0.08;
+            this.speedX = (Math.random() - 0.5) * 0.2;
+            this.opacity = Math.random() * 0.4 + 0.05;
+        }
+        update() {
+            this.y += this.speedY;
+            this.x += this.speedX;
+            if (this.y > canvas.height + 10) { this.reset(); this.y = -10; }
+            if (this.x < -10) this.x = canvas.width + 10;
+            if (this.x > canvas.width + 10) this.x = -10;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(162,155,254,${this.opacity})`;
+            ctx.fill();
+        }
+    }
+
+    const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 12000));
+    for (let i = 0; i < count; i++) particles.push(new Particle());
+
+    function drawLines() {
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d < 140) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(108,92,231,${0.04 * (1 - d / 140)})`;
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        drawLines();
+        animId = requestAnimationFrame(animate);
+    }
+    animate();
+})();
+
+// ============================
+// LIGHTBOX
+// ============================
+function openLightbox(el, src) {
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImage');
+    const lbCap = document.getElementById('lbCaption');
+
+    lbImg.src = src;
+    const label = el.querySelector('.label');
+    lbCap.textContent = label ? label.textContent : '';
+    lb.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+});
+
+// ============================
+// SCROLL ANIMATIONS
+// ============================
+const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up, .work-item').forEach(el => obs.observe(el));
+
+// ============================
+// TOAST
+// ============================
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ============================
+// CONSOLE
+// ============================
+console.log('🚀 3D Portfolio ready with your images!');
+</script>
+</body>
+</html>
